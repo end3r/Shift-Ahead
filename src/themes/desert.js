@@ -1250,11 +1250,16 @@ const drawCamel = (s, cx, cy, hd, t, load, rest = false) => {
     const b = P(-1, 10);
     g.lineBetween(a.x, a.y, b.x, b.y);
   } else if (load === 'roll') {
+    g.fillStyle(0xdcae74, 1);
+    g.fillPoints(ell(P, -1, 0, 7, 5.5, 10), true);
+    g.fillStyle(0x000000, 0.18);
+    g.fillPoints(quad(P, -5, -12, 1, 14), true);
     g.fillStyle(0x9a2a2a, 1);
-    g.fillPoints(capsule(P, -1, 1, 0, 3.2, 3).map((p, i) => p), true);
     g.fillPoints(quad(P, -4, -13, 2, 13), true);
     g.fillStyle(0x2a4a8a, 1);
     for (const v of [-8, 0, 8]) g.fillPoints(quad(P, -4, v - 1.2, 2, v + 1.2), true);
+    g.fillStyle(0xe8c050, 1);
+    for (const v of [-13, 13]) g.fillPoints(ell(P, -1, v, 3, 1.4, 8), true);
   } else {
     g.fillStyle(0xdcae74, 1);
     g.fillPoints(ell(P, -1, 0, 8, 6, 10), true);
@@ -1422,4 +1427,327 @@ const pierExtra = (s, cx, y, seed, t, side) => {
   reeds(g, cx - side * 40, y - 88, seed + 3, t);
   reeds(g, cx - side * 42, y + 92, seed + 4, t);
   drawDatePalm(s, cx + side * 52, y - 96, seed + 5, t, 1);
+};
+
+// ---------------------------------------------------------------- critters
+
+// Scorpion scuttling off the road: eight legs, raised pincers and a tail curled over to one side.
+const drawScorpion = (g, x, y, d, now, moving, seed) => {
+  const amber = hash(seed + 6) > 0.5;
+  const [col, dark, light] = amber ? [0xc8862e, 0x8a5418, 0xe8b058] : [0x4a3020, 0x2a1a10, 0x6e4a32];
+  const hd = d > 0 ? 0 : Math.PI;
+  const curl = hash(seed + 7) > 0.5 ? 1 : -1;
+  const P = tf(x, y, hd);
+  const S = tf(x + 3, y + 4, hd);
+  g.fillStyle(0x000000, 0.16);
+  g.fillPoints(ell(S, -2, 0, 13, 6.5), true);
+  g.fillPoints(ell(S, -15, curl * 5, 6, 5, 8), true);
+  g.lineStyle(1.3, dark, 1);
+  for (let i = 0; i < 4; i++) {
+    for (const sd of [-1, 1]) {
+      const sw = moving ? Math.sin(now * 30 + i * 1.6 + (sd > 0 ? Math.PI : 0)) * 2.6 : Math.sin(now * 2 + i) * 0.4;
+      const u = 4 - i * 3;
+      const a = P(u, sd * 3);
+      const b = P(u + 1.5 + sw * 0.4, sd * 8);
+      const c = P(u - 2.5 + sw, sd * 12.5);
+      g.lineBetween(a.x, a.y, b.x, b.y);
+      g.lineBetween(b.x, b.y, c.x, c.y);
+    }
+  }
+  for (const sd of [-1, 1]) {
+    const pts = [P(6, sd * 2.5), P(10, sd * 7), P(15, sd * 7.5)].map((p) => p);
+    g.lineStyle(2, col, 1);
+    g.lineBetween(pts[0].x, pts[0].y, pts[1].x, pts[1].y);
+    g.lineBetween(pts[1].x, pts[1].y, pts[2].x, pts[2].y);
+    const nip = moving ? 0 : Math.max(0, Math.sin(now * 3 + sd)) * 0.8;
+    g.fillStyle(col, 1);
+    g.fillPoints(ell(P, 18, sd * 7.5, 4, 2.6, 8), true);
+    g.lineStyle(1.2, dark, 1);
+    const f0 = P(20.5, sd * (6.6 - nip));
+    const f1 = P(24, sd * (6.4 - nip));
+    const f2 = P(20.5, sd * (8.4 + nip));
+    const f3 = P(23.5, sd * (8.6 + nip));
+    g.lineBetween(f0.x, f0.y, f1.x, f1.y);
+    g.lineBetween(f2.x, f2.y, f3.x, f3.y);
+  }
+  g.fillStyle(dark, 1);
+  g.fillPoints(shift(ell(P, 0, 0, 11, 4.8, 12), 0.6, 0.8), true);
+  for (let i = 0; i < 4; i++) {
+    g.fillStyle(i % 2 ? col : light, 1);
+    g.fillPoints(ell(P, -3 - i * 2.6, 0, 3.2, 4.4 - i * 0.3, 10), true);
+  }
+  g.fillStyle(col, 1);
+  g.fillPoints(ell(P, 4, 0, 5, 4, 10), true);
+  g.fillStyle(light, 1);
+  g.fillPoints(ell(P, 4.5, -1, 2.2, 1.6, 8), true);
+  const tail = [[-12, 0], [-16, curl * 1], [-19, curl * 3.5], [-19, curl * 7], [-16, curl * 9], [-12.5, curl * 8.5]];
+  tail.forEach(([u, v], i) => {
+    const p = P(u, v);
+    g.fillStyle(dark, 1);
+    g.fillCircle(p.x + 0.5, p.y + 0.6, 2.6 - i * 0.15);
+    g.fillStyle(i % 2 ? col : light, 1);
+    g.fillCircle(p.x, p.y, 2.3 - i * 0.15);
+  });
+  const st = P(-11, curl * 6.5);
+  g.fillStyle(amber ? 0xd89a3a : 0x5a3a28, 1);
+  g.fillCircle(st.x, st.y, 2.4);
+  const tip = P(-9, curl * 5);
+  g.lineStyle(1.3, 0x1a100a, 1);
+  g.lineBetween(st.x, st.y, tip.x, tip.y);
+};
+
+// Sidewinding rattlesnake with diamond blotches, flicking its tongue.
+const drawSnake = (g, x, y, d, now, moving, seed) => {
+  const hd = d > 0 ? 0 : Math.PI;
+  const P = tf(x, y, hd);
+  const sp = moving ? 9 : 1.2;
+  const pts = [];
+  for (let i = 0; i < 15; i++) {
+    const u = -i * 3.4;
+    const v = Math.sin(now * sp - i * 0.55 + seed) * (2 + i * 0.32);
+    const r = i < 9 ? 3.3 - Math.max(0, 2 - i) * 0.15 : 3.3 - (i - 8) * 0.32;
+    pts.push({ p: P(u, v), r });
+  }
+  const S = tf(x + 3, y + 4, hd);
+  g.fillStyle(0x000000, 0.14);
+  g.fillPoints(ell(S, -22, 0, 27, 6, 14), true);
+  for (let i = 14; i >= 0; i--) {
+    const { p, r } = pts[i];
+    if (i === 14) {
+      g.fillStyle(0xd8c8a0, 1);
+      g.fillCircle(p.x, p.y, 2);
+      const q = pts[13].p;
+      g.fillCircle((p.x + q.x) / 2, (p.y + q.y) / 2, 2.2);
+      continue;
+    }
+    g.fillStyle(0x7a5232, 1);
+    g.fillCircle(p.x + 0.5, p.y + 0.7, r + 0.5);
+    g.fillStyle(0xb88a58, 1);
+    g.fillCircle(p.x, p.y, r);
+    if (i % 3 === 1 && i < 13) {
+      g.fillStyle(0x5a3a1e, 1);
+      g.fillCircle(p.x, p.y, r * 0.62);
+      g.fillStyle(0xe0c08a, 1);
+      g.fillCircle(p.x - 0.6, p.y - 0.6, r * 0.22);
+    }
+  }
+  const hv = Math.sin(now * sp + seed + 0.55) * 1.6;
+  g.fillStyle(0x7a5232, 1);
+  g.fillPoints(shift(ell(P, 3, hv, 5, 3.6, 10), 0.5, 0.7), true);
+  g.fillStyle(0xa87a4e, 1);
+  g.fillPoints(ell(P, 3, hv, 5, 3.6, 10), true);
+  g.fillStyle(0x1a1410, 1);
+  for (const sd of [-1, 1]) {
+    const e = P(5, hv + sd * 2.2);
+    g.fillCircle(e.x, e.y, 0.9);
+  }
+  if (Math.sin(now * 5 + seed) > 0.2) {
+    const a = P(8, hv);
+    const b = P(12, hv);
+    g.lineStyle(1, 0xd0302a, 1);
+    g.lineBetween(a.x, a.y, b.x, b.y);
+    for (const sd of [-1, 1]) {
+      const c = P(14, hv + sd * 1.5);
+      g.lineBetween(b.x, b.y, c.x, c.y);
+    }
+  }
+};
+
+const critters = (s) => {
+  drawDrifts(s);
+  const g = s.g;
+  const now = s.time.now / 1000;
+  const B = 420;
+  for (let k = Math.floor((s.carY - (H - CAR_Y)) / B) - 1; k <= Math.ceil((s.carY + CAR_Y) / B); k++) {
+    const seed = k * 7 + 3;
+    const wy = k * B + hash(seed) * B;
+    const y = s.sy(wy);
+    if (y < -40 || y > H + 40) continue;
+    const d = hash(seed + 1) > 0.5 ? 1 : -1;
+    const snake = hash(seed + 5) > 0.5;
+    const near = s.carY - (wy - 330);
+    const max = snake ? 275 : 350;
+    const run = Math.max(0, Math.min(near, 500)) * (snake ? 0.55 : 0.7);
+    const x0 = s.roadSx(wy) + d * (92 + hash(seed + 2) * 30);
+    const x = x0 + d * run;
+    const moving = run > 0 && run < max;
+    if (run > 12) {
+      if (snake) {
+        const tr = [];
+        for (let j = 0; j <= run - 30; j += 6) tr.push({ x: x0 + d * j, y: y + 4 + Math.sin(j * 0.18 + seed) * 4 });
+        if (tr.length > 1) {
+          g.lineStyle(2.5, RIP_D, 0.4);
+          g.strokePoints(tr);
+        }
+      } else {
+        g.fillStyle(RIP_D, 0.55);
+        for (let j = 6; j < run - 14; j += 7) {
+          g.fillCircle(x0 + d * j, y - 5 + (j % 14 ? 1 : 0), 1);
+          g.fillCircle(x0 + d * (j + 3), y + 5 - (j % 14 ? 1 : 0), 1);
+        }
+      }
+    }
+    if (x < -40 || x > W + 40) continue;
+    if (snake) drawSnake(g, x, y, d, now, moving, seed);
+    else drawScorpion(g, x, y, d, now, moving, seed);
+  }
+};
+
+// ---------------------------------------------------------------- sky
+
+// Turkey vultures riding thermals: slow circles drifting across, with a faint shadow on the sand far below.
+const birds = (s, x, y, dir, t, second) => {
+  const g = s.g;
+  const R = 30;
+  const w = 0.9;
+  const ph = t * w + (second ? 2.4 : 0);
+  const cx = x + Math.cos(ph) * R;
+  const cy = y + Math.sin(ph) * R * 0.8;
+  const hd = Math.atan2(0.8 * R * w * Math.cos(ph), dir * 90 - R * w * Math.sin(ph));
+  const flex = Math.sin(t * 1.7 + (second ? 1 : 0)) * 2;
+  const wing = (sd, f, base = 2) => [[4, base], [2, 16], [-1, 28 + f], [-8, 27 + f], [-11, 14], [-9, base]].map(([u, v]) => [u, v * sd]);
+  const S = tf(cx + 50, cy + 70, hd, 0.9);
+  g.fillStyle(0x3a2008, 0.08);
+  for (const sd of [-1, 1]) g.fillPoints(poly(S, wing(sd, flex, 0)), true);
+  g.fillPoints(poly(S, [[-9, -3], [-19, -5], [-19, 5], [-9, 3]]), true);
+  g.fillPoints(poly(S, [[4, -2.5], [13, -1.5], [13, 1.5], [4, 2.5]]), true);
+  const P = tf(cx, cy, hd);
+  g.fillStyle(0x2a221c, 1);
+  g.fillPoints(poly(P, [[-9, -3.5], [-19, -5.5], [-20, 0], [-19, 5.5], [-9, 3.5]]), true);
+  for (const sd of [-1, 1]) {
+    g.fillStyle(0x2e2620, 1);
+    g.fillPoints(poly(P, wing(sd, flex)), true);
+    g.fillStyle(0x6a5c52, 1);
+    g.fillPoints(poly(P, [[-5, 3], [-7, 15], [-6, 26 + flex], [-8, 27 + flex], [-11, 14], [-9, 3]].map(([u, v]) => [u, v * sd])), true);
+    g.lineStyle(1.3, 0x1e1814, 1);
+    for (let j = 0; j < 4; j++) {
+      const a = P(-1.5 - j * 2, sd * (27 + flex));
+      const b = P(-0.5 - j * 2.6, sd * (32 + flex));
+      g.lineBetween(a.x, a.y, b.x, b.y);
+    }
+  }
+  g.fillStyle(0x241c18, 1);
+  g.fillPoints(ell(P, -1, 0, 10, 4.6, 12), true);
+  g.fillStyle(0x4a3e36, 1);
+  g.fillPoints(ell(P, 1, -1, 5, 2, 8), true);
+  g.fillStyle(0xc8443a, 1);
+  g.fillPoints(ell(P, 11, 0, 3.4, 2.5, 8), true);
+  g.fillStyle(0xf0e0c0, 1);
+  g.fillPoints(ell(P, 14, 0, 1.4, 1, 6), true);
+};
+
+// Hot wind carrying sand grains, with the odd faint dust wisp.
+const drift = (s, x, y, rot, i, now) => {
+  const g = s.g;
+  if (i % 4 === 0) {
+    g.fillStyle(0xf6dcaa, 0.1);
+    g.fillEllipse(x, y, 46 + Math.sin(now + i) * 8, 10, 12);
+  }
+  const cols = [0xfbe6b8, 0xd8a55a, 0xf0c880];
+  for (let j = 0; j < 3; j++) {
+    g.fillStyle(cols[j], 0.85);
+    g.fillCircle(x + Math.sin(rot * 0.7 + j * 2.1) * 6 + j * 6, y + Math.cos(rot * 0.5 + j) * 4 + j * 3, 0.9 + hash(i * 3.1 + j) * 0.9);
+  }
+};
+
+// Heat shimmer: faint wavy bands of light rising up the screen, gone by dusk.
+const overlay = (s, t, dusk) => {
+  const g = s.g;
+  const fade = 1 - 0.8 * dusk;
+  for (let i = 0; i < 5; i++) {
+    const ph = (t * 0.045 + i / 5) % 1;
+    const yb = H + 40 - ph * (H + 80);
+    const a = 0.05 * Math.sin(Math.PI * ph) * (0.5 + 0.5 * (1 - yb / H)) * fade;
+    if (a < 0.004) continue;
+    const hgt = 14 + (i % 2) * 8;
+    g.fillStyle(0xfff8ea, a);
+    for (let x = 0; x < W; x += 40) {
+      const w0 = Math.sin(x * 0.03 + t * 2 + i) * 4;
+      const w1 = Math.sin((x + 40) * 0.03 + t * 2 + i) * 4;
+      const v0 = Math.sin(x * 0.025 - t * 1.6 + i * 2) * 3;
+      const v1 = Math.sin((x + 40) * 0.025 - t * 1.6 + i * 2) * 3;
+      g.fillPoints([{ x, y: yb + w0 }, { x: x + 40, y: yb + w1 }, { x: x + 40, y: yb + hgt + v1 }, { x, y: yb + hgt + v0 }], true);
+    }
+  }
+};
+
+// Sun-bleached diamond warning sign on a wooden post, peppered with bullet holes and half buried in a drift.
+const sign = (s, x, y) => {
+  const g = s.g;
+  const cy = y - 4;
+  const r = 23;
+  const dia = (ox, oy, rr) => [{ x: x + ox, y: cy + oy - rr }, { x: x + ox + rr, y: cy + oy }, { x: x + ox, y: cy + oy + rr }, { x: x + ox - rr, y: cy + oy }];
+  g.fillStyle(0x000000, 0.18);
+  g.fillPoints(dia(7, 9, r), true);
+  g.fillRect(x + 4, y + 22, 4, 14);
+  g.fillStyle(0x6a4a2e, 1);
+  g.fillRect(x - 2.5, y + 16, 5, 17);
+  g.fillStyle(0x8a6440, 1);
+  g.fillRect(x - 2.5, y + 16, 2, 17);
+  g.fillStyle(0x1e1a16, 1);
+  g.fillPoints(dia(0, 0, r), true);
+  g.fillStyle(0xf2b316, 1);
+  g.fillPoints(dia(0, 0, r - 3), true);
+  g.fillStyle(0xfff0c0, 0.22);
+  g.fillPoints([{ x: x - 12, y: cy - 6 }, { x: x - 3, y: cy - 15 }, { x: x - 1, y: cy - 9 }, { x: x - 8, y: cy - 2 }], true);
+  g.fillStyle(0x1e1a16, 1);
+  g.fillRect(x - 2.2, cy - 11, 4.4, 13);
+  g.fillCircle(x, cy + 7, 2.4);
+  for (const [bx, by] of [[9, 3], [-8, 6], [4, -10], [-3, 13]]) {
+    g.fillStyle(0xe8dcc0, 1);
+    g.fillCircle(x + bx, cy + by, 1.8);
+    g.fillStyle(0x2a2420, 1);
+    g.fillCircle(x + bx, cy + by, 1);
+  }
+  g.fillStyle(0xd09a50, 1);
+  g.fillEllipse(x + 2, y + 32, 32, 10, 12);
+  g.fillStyle(0xf2c880, 1);
+  g.fillEllipse(x, y + 30.5, 20, 5, 10);
+};
+
+const life = (s, x, y, seed, t, side, wy) => {
+  if (y < -150 || y > H + 150) return;
+  if (s.roll(seed, 81) > 0.985) return s.drawPier(s.bankX(wy, side), s.bankShore(wy, side), y, side, seed, t);
+  const r = s.roll(seed);
+  if (r > 0.975) drawOasis(s, x - side * 40, y, seed, t, side);
+  else if (r > 0.95) drawCaravan(s, x - side * 36, y, seed, t, side);
+  else if (r > 0.905) drawTent(s, x - side * 36, y, seed, t, side);
+  else if (r > 0.88) drawJeep(s, x - side * 30, y, seed);
+  else if (r > 0.855) drawWagon(s, x - side * 26, y, seed);
+  else if (r > 0.82) drawSkull(s, x - side * 20, y, seed, t);
+  else if (r > 0.78) drawBoulders(s, x - side * 12, y, seed, t);
+  else if (r > 0.745) drawTumbleweed(s, x - side * 20, y, seed, t);
+  else if (r > 0.73) drawWell(s, x - side * 30, y, seed, t);
+  else drawFlora(s, x, y, seed, t);
+};
+
+export default {
+  bg: SAND,
+  foam: LEE,
+  foamA: 1,
+  bank: DUNE,
+  edgeShade: 0.1,
+  shadow: 0x5a3410,
+  plank: [148, 120, 102],
+  haze: 0xfbe8c0,
+  rim: 0xf0e0c0,
+  dash: 0xfff4dc,
+  spray: [0xe8b868, 0xf6d49a, 0xc48d47],
+  leaves: [0xc8a24e, 0x9a7a3a, 0xe0c070],
+  puff: 0xecd29a,
+  dusk: [0xff6a1f, 0.26, 0x4a1640, 0.15],
+  pier: {
+    rim: 0x8aa84a, water: 0x45b8c4, deep: 0x2f9cb0, ripple: 0.45, deck: 0x9a6e40, deckLine: 0x6e4a26, deckEdge: 0x5a3a1e,
+    extra: pierExtra,
+    boat: felucca,
+  },
+  floor,
+  edge,
+  life,
+  road,
+  critters,
+  drift,
+  birds,
+  overlay,
+  sign,
 };
