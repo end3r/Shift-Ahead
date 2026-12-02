@@ -133,7 +133,7 @@ export class HowToScene extends Phaser.Scene {
     }).setOrigin(0, 0.5)]);
     const items = [
       title(this, 100, 'HOW TO PLAY', 36),
-      text(this, W / 2, 390, 'Slide the road into place', 21, '#fff4e0'),
+      text(this, W / 2, 390, 'Slide the NEXT piece into place', 21, '#fff4e0'),
       text(this, W / 2, 418, 'swipe, tap left / right  or  ← →', 14, '#8a90a0'),
       sep,
       text(this, W / 2, 680, 'Jump over roadblocks', 21, '#fff4e0'),
@@ -172,22 +172,22 @@ export class HowToScene extends Phaser.Scene {
     const t = time - this.t0;
     const cx = W / 2;
 
-    // Card 1: the next piece is offset; the piece under the car slides over, then the car drives on.
+    // Card 1: swipe left to bring the next piece to the stationary car's lane.
     const q = (t % 2600) / 2600;
     const slide = Phaser.Math.Easing.Back.Out(Phaser.Math.Clamp((q - 0.28) / 0.18, 0, 1));
-    const curX = cx - 36 + 72 * slide;
-    drawPlank(g, cx + 36, 148, 104);
+    const curX = cx - 36;
+    const nextX = cx + 36 - 72 * slide;
+    drawPlank(g, nextX, 148, 104);
     drawPlank(g, curX, 252, 104);
     const drive = Phaser.Math.Clamp((q - 0.55) / 0.4, 0, 1);
     const carY = 318 - 150 * Phaser.Math.Easing.Sine.InOut(drive);
     const fade = q > 0.9 ? 1 - (q - 0.9) / 0.1 : q < 0.05 ? q / 0.05 : 1;
     if (q < 0.3) {
       const a = 0.55 + 0.45 * Math.sin(t / 120);
-      drawArrow(g, curX + PIECE_W / 2 + 22, 304, 1, a);
-      drawArrow(g, curX - PIECE_W / 2 - 22, 304, -1, a * 0.35);
+      drawArrow(g, nextX - PIECE_W / 2 - 22, 200, -1, a);
     }
     if (slide >= 1 && q < 0.62) {
-      g.lineStyle(4, 0x7bff7b, 0.9).strokeRect(cx + 36 - PIECE_W / 2 - 2, 148 - 2, PIECE_W + 4, 104 + 4);
+      g.lineStyle(4, 0x7bff7b, 0.9).strokeRect(nextX - PIECE_W / 2 - 2, 148 - 2, PIECE_W + 4, 104 + 4);
     }
     this.carA.clear().setAlpha(fade);
     drawCarTop(this.carA, curX, carY);

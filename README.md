@@ -4,11 +4,12 @@
 
 A top-down arcade runner made with [Phaser 4](https://phaser.io) for [GitHub Game Off 2026](https://itch.io/jam/game-off-2026) (theme: **SHIFT**).
 
-Your car never steers. Swipe the road pieces left and right so they line up under it, and tap to jump over roadblocks. Every meter you drive counts towards unlocking the next world: Beach, Jungle, Desert, Winter and Lava Caldera, with a golden trophy at the end.
+Swipe the highlighted **next road piece** toward the current road's exit. A piece on the right needs a left swipe, and vice versa; the road beneath the car stays put. Tap to jump over roadblocks. Every meter you drive counts towards unlocking the next world: Beach, Jungle, Desert, Winter and Lava Caldera, with a golden trophy at the end.
 
 ## Controls
 
-- **Swipe left/right**, **Left/Right arrows** or **A/D**: shift the road piece
+- **Swipe left/right**, **Left/Right arrows** or **A/D**: shift the next road piece in that direction
+- **Tap the left/right side**: shift the next piece left/right
 - **Tap the middle of the screen**, **Up arrow**, **W** or **Space**: jump
 - **P** or **Esc**: pause
 

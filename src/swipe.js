@@ -130,7 +130,7 @@ class GameScene extends Phaser.Scene {
       fontFamily: FONT, fontSize: '40px', color: '#ffffff', stroke: '#2b2f3a', strokeThickness: 9,
     }).setOrigin(0.5).setDepth(10);
 
-    this.hint = this.add.text(W / 2, H - 26, 'Move the road, not the car - swipe left / right', {
+    this.hint = this.add.text(W / 2, H - 26, 'Swipe the NEXT piece into place - left / right', {
       fontFamily: FONT, fontSize: '15px', color: '#ffffff', stroke: '#0a7f86', strokeThickness: 4,
     }).setOrigin(0.5).setDepth(10);
 
@@ -399,6 +399,7 @@ class GameScene extends Phaser.Scene {
 
   makePiece(from) {
     const fx = from.tx + (from.slant || 0);
+    const center = this.cur.tx + (this.cur.slant || 0);
     const maxSteps = maxStepsFor(this.score);
     const slantChance = params.has('slant') ? 0.8 : 0.2;
     let piece = null;
@@ -407,7 +408,7 @@ class GameScene extends Phaser.Scene {
       const dir = Math.random() < 0.5 ? -1 : 1;
       const steps = Phaser.Math.Between(slant ? 0 : 1, maxSteps);
       const x = fx + dir * steps * STEP;
-      if (Math.abs(x) > X_LIMIT + 1e-6 || Math.abs(x + slant) > X_LIMIT + 1e-6) continue;
+      if (Math.abs(x - center) > X_LIMIT + 1e-6 || Math.abs(x + slant - center) > X_LIMIT + 1e-6) continue;
       piece = { x, tx: x, slant, y0: from.y1, y1: from.y1 + lengthFor(this.score), dir, steps };
     }
     const blockChance = params.has('block') ? 0.8 : this.score + this.ahead.length < 2 ? 0 : 0.18;
@@ -416,7 +417,7 @@ class GameScene extends Phaser.Scene {
       this.blockSeen = true;
     }
     if (!piece) {
-      const dir = fx > 0 ? -1 : 1;
+      const dir = fx > center ? -1 : 1;
       const x = fx + dir * STEP;
       piece = { x, tx: x, slant: 0, y0: from.y1, y1: from.y1 + lengthFor(this.score), dir, steps: 1 };
     }
@@ -436,7 +437,7 @@ class GameScene extends Phaser.Scene {
   }
 
   remaining() {
-    return Math.round((this.ahead[0].x - (this.cur.tx + (this.cur.slant || 0))) / STEP);
+    return Math.round(((this.cur.tx + (this.cur.slant || 0)) - this.ahead[0].tx) / STEP);
   }
 
   swipe(dir) {
@@ -445,28 +446,29 @@ class GameScene extends Phaser.Scene {
       return;
     }
     if (this.paused) return;
-    const tx = Phaser.Math.Clamp(this.cur.tx + dir * STEP, -X_LIMIT - STEP, X_LIMIT + STEP);
-    if (tx === this.cur.tx) return;
+    const next = this.ahead[0];
+    const center = this.cur.tx + (this.cur.slant || 0);
+    const tx = Phaser.Math.Clamp(next.tx + dir * STEP,
+      Math.min(center - X_LIMIT - STEP, next.tx),
+      Math.max(center + X_LIMIT + STEP, next.tx));
+    if (tx === next.tx) return;
     this.hint.setVisible(false);
-    this.cur.tx = tx;
-    if (this.prev) this.prev.tx = tx - (this.prev.slant || 0);
+    next.tx = tx;
     this.swipes += 1;
     this.lastSwipeAt = this.time.now;
     sfx.slide();
     this.emitSpray(dir);
-    this.emitDust();
   }
 
-  // Pickup: snaps the road under the car into line with the next piece.
+  // Pickup: slides the next piece into line with the current road's exit.
   magnetAlign() {
-    const tx = this.ahead[0].x - (this.cur.slant || 0);
-    this.cur.tx = tx;
-    if (this.prev) this.prev.tx = tx - (this.prev.slant || 0);
+    const next = this.ahead[0];
+    next.tx = this.cur.tx + (this.cur.slant || 0);
     this.lastSwipeAt = this.time.now;
     this.rings.push({ x: this.carX(), y: this.carY, age: 0 });
     sfx.pop();
     sfx.slide();
-    this.emitSpray(Math.sign(this.cur.tx - this.cur.x) || 1);
+    this.emitSpray(Math.sign(next.tx - next.x) || 1);
     if (!this.magnetHinted) {
       this.magnetHinted = true;
       this.popText('MAGNET! ROAD ALIGNED', '#7bff7b');
@@ -476,11 +478,13 @@ class GameScene extends Phaser.Scene {
   // Sand (or mud and leaves) thrown off the road edges as the pieces slide.
   emitSpray(dir) {
     const sp = this.th.spray || [0xe4c88c];
+    const next = this.ahead[0];
+    const y = Phaser.Math.Clamp(this.carY + 250, next.y0 + 20, next.y1 - 20);
     for (const edge of [-1, 1]) {
       for (let n = 0; n < 7; n++) {
         this.puffs.push({
-          x: this.carX() + edge * (ROAD_W / 2 + 2),
-          y: this.carY + Phaser.Math.Between(-90, 60),
+          x: this.mid(next, y) + edge * (ROAD_W / 2 + 2),
+          y: y + Phaser.Math.Between(-20, 20),
           vx: dir * Phaser.Math.Between(40, 140) + edge * Phaser.Math.Between(0, 40),
           vy: Phaser.Math.Between(-30, 30),
           r: Phaser.Math.Between(2, 4),
@@ -744,8 +748,7 @@ class GameScene extends Phaser.Scene {
           p.x += p.vx * h;
         }
       };
-      spring(this.cur);
-      if (this.prev) spring(this.prev);
+      spring(this.ahead[0]);
       if (this.landSkid > 0) this.landSkid -= dt;
       if (this.airT <= 0 && (this.landSkid > 0 || Math.abs(this.cur.tx - this.cur.x) > 4)) {
         for (const wheel of [-1, 1]) {
@@ -767,6 +770,9 @@ class GameScene extends Phaser.Scene {
           if (this.swipes <= this.need) this.combo += 1; else this.combo = 0;
           this.prev = this.cur;
           this.cur = this.ahead.shift();
+          // Finish a last-moment slide at the joint so the car never shifts sideways.
+          this.cur.x = this.cur.tx;
+          this.cur.vx = 0;
           this.score += 1;
           this.extend();
           this.swipes = 0;
