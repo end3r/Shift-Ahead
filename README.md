@@ -20,3 +20,9 @@ npm run dev
 ```
 
 Build for itch.io: `sh itch/build.sh` (creates `itch/shift-ahead-web.zip`).
+
+## GitHub Pages
+
+The Pages workflow builds and deploys `main` (and the initial deployment branch) to `shift.enclavegames.com`. In this repository's Settings > Pages, select **GitHub Actions** as the source and set the custom domain to `shift.enclavegames.com`. Its DNS CNAME should point to `end3r.github.io`. Once GitHub provisions the certificate, enable **Enforce HTTPS**.
+
+The production build minifies and mangles JavaScript identifiers without publishing source maps. This is lightweight obfuscation, not security: the game runs in the browser and its source is public.
