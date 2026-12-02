@@ -202,6 +202,6 @@ new Phaser.Game({
   width: W,
   height: H,
   backgroundColor: '#10131a',
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  scale: { mode: Phaser.Scale.FIT },
   scene: GameScene,
 });
