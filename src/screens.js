@@ -60,7 +60,7 @@ export class CreditsScene extends Phaser.Scene {
       row(398, 'GAME, ART & AUDIO', 'Enclave Games'),
       row(478, 'MADE FOR', 'GitHub Game Off 2026'),
       text(this, W / 2, 534, 'theme: SHIFT', 15, '#ffd23f'),
-      row(586, 'TECHNOLOGY', 'Phaser 4'),
+      row(586, 'TECHNOLOGY', 'Phaser 4.3.0'),
     ];
     shiftIn(this, items);
     this.g = this.add.graphics();

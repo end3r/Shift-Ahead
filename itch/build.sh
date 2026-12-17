@@ -8,6 +8,7 @@ ZIP=itch/shift-ahead-web.zip
 
 rm -rf "$OUT" "$ZIP"
 npx vite build --base=./ --outDir "$OUT" --emptyOutDir --logLevel warn
+cp LICENSE THIRD_PARTY_NOTICES.md "$OUT/"
 (cd "$OUT" && zip -qr -X "../$(basename "$ZIP")" . -x '*.DS_Store')
 
 # Sanity checks against itch.io's HTML5 rules: index.html at the root, relative paths, <= 1000 files, <= 500 MB.

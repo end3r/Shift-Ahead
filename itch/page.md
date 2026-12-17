@@ -48,7 +48,7 @@ Move the road, not the car. Slide road pieces into line, jump roadblocks and dri
 1. Click **Upload files** and choose `itch/shift-ahead-web.zip`.
 2. Tick **This file will be played in the browser**.
 
-The zip has 7 files: 1.9 MB unpacked, about 780 KB zipped. itch.io's limits are 1,000 files, 500 MB unpacked, 200 MB per file, ZIP only, `index.html` at the root and relative paths only. The build uses `--base=./`, so all asset URLs are relative. It was checked from a sub-folder URL: the logo, the menu and lazily loaded world modules all load.
+The ZIP contains the production game build plus `LICENSE` and `THIRD_PARTY_NOTICES.md`; `./itch/build.sh` reports the exact file count and size. itch.io's limits are 1,000 files, 500 MB unpacked, 200 MB per file, ZIP only, `index.html` at the root and relative paths only. The build uses `--base=./`, so all asset URLs are relative.
 
 ---
 
@@ -115,7 +115,7 @@ Most driving games have you steer the car. In Shift Ahead the car is stubborn an
 ### Credits
 
 - **Game, art & audio**: Enclave Games ([enclavegames.com](https://enclavegames.com))
-- **Made with** [Phaser 4](https://phaser.io) and [Vite](https://vite.dev)
+- **Made with** [Phaser 4.3.0](https://phaser.io) and [Vite](https://vite.dev)
 - **Source code**: [github.com/end3r/shift-ahead](https://github.com/end3r/shift-ahead)
 - Made for [GitHub Game Off 2026](https://itch.io/jam/game-off-2026)
 
